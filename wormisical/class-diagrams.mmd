@@ -1,0 +1,55 @@
+---
+title: Wormsical Class Diagrams
+---
+
+%% Type	Description
+%% <|--	Inheritance
+%% *--	Composition
+%% o--	Aggregation
+%% -->	Association
+%% --	Link (Solid)
+%% ..>	Dependency
+%% ..|>	Realization
+%% ..	Link (Dashed)
+
+classDiagram
+    class User
+    class Author {
+        - isUser
+        + getPublishedBooks()
+    }
+    class Owner {
+        <<interface>> 
+        + getCollections()
+        + addToCollections()
+        + removeFromCollections()
+    }
+
+    class UserGroup
+    %% UserGroup is made of one or more users
+    UserGroup "1" --o "1..*" User
+    Owner <|.. User 
+    Owner <|.. Author
+
+    class Book {
+        + getVersions()
+    }
+    class BookVersion
+    Book "1" *-- "1..*" BookVersion
+    Author s
+    class BookCollection {
+        <<interface>>
+    }
+    class Pile
+    class ToBeReadPile
+    class FinishedPile
+    class Series
+    Pile <|-- ToBeReadPile
+    Pile <|-- FinishedPile
+    %% A Pile is a BookCollection
+    BookCollection <|.. Pile
+    BookCollection "1" o-- "1..*" Book
+    %% A Series is also a BookCollection
+    Series ..|> BookCollection
+
+    User "1" *-- "1..*" Pile
