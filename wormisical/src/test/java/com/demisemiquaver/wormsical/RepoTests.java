@@ -2,6 +2,7 @@ package com.demisemiquaver.wormsical;
 
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.stream.Collectors;
@@ -12,27 +13,41 @@ import org.springframework.boot.test.context.SpringBootTest;
 
 import com.demisemiquaver.wormsical.domain.Author;
 import com.demisemiquaver.wormsical.domain.Book;
+import com.demisemiquaver.wormsical.domain.User;
 import com.demisemiquaver.wormsical.repositories.AuthorRepo;
 import com.demisemiquaver.wormsical.repositories.BookRepo;
+import com.demisemiquaver.wormsical.repositories.UserRepo;
 
 @SpringBootTest
 public class RepoTests {
 
     @Autowired private AuthorRepo authRepo;
     @Autowired private BookRepo bookRepo;
+    @Autowired private UserRepo userRepo;
     
     @Test
     void loadedAuthorIsStoredinDBTest() {
         var judithB = new Author();
         judithB.setName("Judith Butler");
         judithB.setBio("Nonbinary Ninja");
-        judithB.setUsername("judithb");
         var returnedAuth = authRepo.save(judithB);
+
+        var uJudithB = new User();
+        uJudithB.setUsername("judithb");
+        uJudithB.setBio("Nonbinary Ninja");
+        var returnedUser = userRepo.save(uJudithB);
+
+        returnedAuth.setUser(uJudithB);
+        var authUser = authRepo.save(returnedAuth);
 
         assertAll(
           () -> assertEquals(judithB, returnedAuth)
+          , () -> assertEquals(returnedAuth.getId(), authUser.getId())
+          , () -> assertNotEquals(returnedAuth, authUser)
+          , () -> assertEquals(returnedUser, uJudithB)
         );
 
+        authRepo.delete(returnedAuth);
     }
 
     @Test
@@ -42,13 +57,16 @@ public class RepoTests {
         var auth = new Author();
         auth.setName("Judith Butler");
         book.addAuthor(auth);
-        auth.setUsername("judithb2");
+        // auth.setUsername("judithb2");
 
         var savedAuth = authRepo.save(auth);
         var savedBook = bookRepo.save(book);
 
         assertEquals(book, savedBook);
         assertEquals(auth, savedAuth);
+
+        bookRepo.delete(savedBook);
+        authRepo.delete(savedAuth);
     }
 
     @Test
@@ -88,6 +106,11 @@ public class RepoTests {
             () -> assertTrue(bookNames.contains("Julius Caesar")),
             () -> assertTrue(bookNames.contains("Merchant of Venice"))
         );
+
+        bookRepo.delete(merchOfVenice);
+        bookRepo.delete(juliusCaeser);
+        bookRepo.delete(hamlet);
+        authRepo.delete(shakespeare);
     }
 
     @Test
@@ -117,6 +140,10 @@ public class RepoTests {
             , () -> assertTrue(authorNames.contains("Brandon Sanderson"))
             , () -> assertTrue(authorNames.contains("Robert Jordan"))
         );
+
+        bookRepo.delete(savedBook);
+        authRepo.delete(branS);
+        authRepo.delete(robertJ);
     }
 
 }
