@@ -33,6 +33,9 @@ public class Book {
     )
     private Set<Author> authors = new HashSet<>(); 
 
+    @ManyToMany(mappedBy = "books")
+    private Set<Pile> inCollections = new HashSet<>();
+
     public Long getId() {
         return id;
     }
@@ -63,6 +66,18 @@ public class Book {
 
     public void setAuthors(Set<Author> authors) {
         this.authors = authors;
+    }
+
+    public Set<Pile> getInCollections() {
+        return inCollections;
+    }
+
+    public void addToInCollections(Pile collection) {
+        this.inCollections.add(collection);
+    }
+
+    public void removeFromInCollections(Pile collection) {
+        this.inCollections.remove(collection);
     }
 
 }

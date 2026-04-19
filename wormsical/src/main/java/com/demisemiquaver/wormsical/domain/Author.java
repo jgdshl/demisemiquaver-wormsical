@@ -9,7 +9,6 @@ import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
 import jakarta.persistence.Column;
-import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
@@ -18,12 +17,11 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.OneToOne;
-import jakarta.persistence.SecondaryTable;
 import jakarta.persistence.Table;
 
 @Entity
 @Table(name = "T_AUTHOR")
-public class Author implements Owner {
+public class Author extends Owner {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -40,7 +38,8 @@ public class Author implements Owner {
     @ManyToMany(mappedBy = "authors", fetch = FetchType.EAGER)
     private Set<Book> books;
 
-    @OneToOne(mappedBy = "author")
+    @OneToOne
+    @JoinColumn(unique = true)
     private User user;
 
     private String bio;
@@ -93,10 +92,12 @@ public class Author implements Owner {
         return books;
     }
 
-    @Override
-    public Optional<Set<BookCollection>> getCollections() {
+    public Optional<Set<Pile>> getCollections() {
         var pile = new Pile();
-        var collections = new HashSet<BookCollection>();
+        for (Book book : books) {
+            pile.addToCollection(book);
+        }
+        var collections = new HashSet<Pile>();
         collections.add(pile);
         return Optional.of(collections);
     }

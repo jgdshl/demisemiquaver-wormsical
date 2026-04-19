@@ -13,6 +13,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 
 import com.demisemiquaver.wormsical.domain.Author;
 import com.demisemiquaver.wormsical.domain.Book;
+import com.demisemiquaver.wormsical.domain.Role;
 import com.demisemiquaver.wormsical.domain.User;
 import com.demisemiquaver.wormsical.repositories.AuthorRepo;
 import com.demisemiquaver.wormsical.repositories.BookRepo;
@@ -57,6 +58,12 @@ public class RepoTests {
         var auth = new Author();
         auth.setName("Judith Butler");
         book.addAuthor(auth);
+        var user = new User();
+        user.addRole(Role.AUTHOR);
+        user.setUsername("judithb2");
+        var savedUser = userRepo.save(user);
+
+        auth.setUser(savedUser);
         // auth.setUsername("judithb2");
 
         var savedAuth = authRepo.save(auth);
