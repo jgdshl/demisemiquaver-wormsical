@@ -36,6 +36,7 @@ public class RepoTests {
         var uJudithB = new User();
         uJudithB.setUsername("judithb");
         uJudithB.setBio("Nonbinary Ninja");
+        uJudithB.setEmail("nonbinaryninja@someething.com");
         var returnedUser = userRepo.save(uJudithB);
 
         returnedAuth.setUser(uJudithB);
@@ -61,6 +62,7 @@ public class RepoTests {
         var user = new User();
         user.addRole(Role.AUTHOR);
         user.setUsername("judithb2");
+        user.setEmail("judithb2@something.com");
         var savedUser = userRepo.save(user);
 
         auth.setUser(savedUser);
@@ -151,6 +153,22 @@ public class RepoTests {
         bookRepo.delete(savedBook);
         authRepo.delete(branS);
         authRepo.delete(robertJ);
+    }
+
+    void getsCorrectUserByUsernameTest() {
+        var user = new User();
+        user.setName("Alexis Rose");
+        user.setUsername("alexisrose");
+        user.setEmail("littlebitalexis@something.com");
+        var alexis = userRepo.save(user);
+
+        var foundUser = userRepo.findByUsername("alexisrose").get();
+
+        assertAll(
+            () -> assertEquals(alexis.getId(), foundUser.getId())
+            , () -> assertEquals(alexis.getName(), foundUser.getName())
+        );
+
     }
 
 }

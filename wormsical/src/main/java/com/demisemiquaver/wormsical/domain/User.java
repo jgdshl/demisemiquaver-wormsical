@@ -22,6 +22,9 @@ public class User extends Owner {
     @Column(nullable = false, unique = true)
     private String username;
 
+    @Column(nullable = false, unique = true)
+    private String email;
+
     private String preferredName;
     private String bio;
 
@@ -40,6 +43,14 @@ public class User extends Owner {
 
     public String getUsername() {
         return username;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
+    }
+
+    public String getEmail() {
+        return email;
     }
 
     @Override
